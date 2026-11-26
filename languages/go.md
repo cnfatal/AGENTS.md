@@ -82,6 +82,21 @@ Project-specific Go conventions live in the owning repository's `AGENTS.md`.
   newly created low-content Go files. Pair and justify them or merge their
   contents into the appropriate domain file.
 
+### Common Store persistence models
+
+- In packages backed by `xiaoshiai.cn/common/store`, name each persistence model
+  by its resource noun, such as `store.User` or `store.Identifier`, and embed
+  `commonstore.ObjectMeta`. Let common derive the collection name from that
+  type. Package qualification separates it from `identity.User`.
+- Keep persistence models as data containers with framework-required metadata
+  methods. Implement business validation, authorization and state transitions
+  in services or functions, rather than as operations on model instances.
+- Use `ResourceName()` only when an explicit resource-identifier contract cannot
+  be expressed by the native type-name convention. Document that contract;
+  implementation prefixes such as `Stored` do not justify an override.
+- Check schema registration and backend operations against the actual derived
+  collection name before completing a persistence-model change.
+
 ### Program entry points and dependency assembly
 
 - Do not define `init()` functions in new code, including production code,

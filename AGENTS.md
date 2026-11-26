@@ -168,6 +168,33 @@
   structure when it avoids a likely breaking interface change, but it does not
   justify unused execution paths or additional runtime states.
 
+## Mechanism and policy boundary
+
+- A reusable mechanism executes a caller-supplied specification. The owning
+  domain defines the operation, scope, required proof, freshness, validity, and
+  one-time behavior; the mechanism receives those values as input.
+- Operation names, scopes, and purpose classifications remain opaque values.
+  The mechanism enforces structural and security properties, equality, binding,
+  and deadlines; the owning domain defines and normalizes their meaning.
+- Shared infrastructure keeps domain catalogs, operation registries, allowlists,
+  and known-use tables in the domain that owns them. A generic module that
+  accepts caller-supplied keys provides the mechanism without carrying the
+  catalog.
+- A mechanism imports no domain module and branches on no domain value. The
+  caller validates domain rules before the call, or injects an explicit port for
+  a capability the mechanism needs.
+- Trusted server-side entry points map routes and commands to the specification.
+  Client input carries form values; operation, scope, requirements, and validity
+  come from server-owned policy.
+- Parameterized behavior follows one execution path. Allowed methods, freshness,
+  validity, one-time consumption, and scope are parameters; a new use case adds
+  values, not fields, branches, or states.
+- Only mechanism invariants stay in the mechanism: binding, atomicity, deadlines,
+  and one-time consumption. Domain invariants stay with the domain.
+- Protocol fields and enumerations belong to the protocol adapter. The adapter
+  interprets the protocol and publishes its accepted domain result; the protocol
+  catalog does not become a generic mechanism catalog.
+
 ## Module shape
 
 - Organize implementation into deep modules: each module owns a cohesive
@@ -203,6 +230,26 @@
   ownership or a misplaced seam.
 - Keep mechanics, invariants, and policy with their owners. Callers express
   intent instead of reproducing that complexity.
+
+## One declarative flow per resource
+
+- Give each resource one flow that owns its authoritative record. The record
+  holds the declared conditions and the observed facts; every input triggers
+  the same re-evaluation.
+- Advance a flow by re-checking it, not by calling its steps. A completed child
+  flow publishes a fact, and the parent re-evaluates its conditions to decide
+  whether to advance.
+- A parent flow declares the conditions its children satisfy. It does not
+  direct a child's internal steps, and a child does not coordinate its
+  siblings.
+- Flows relate only as parent and child, following module dependency direction.
+  Peer flows share no mutable state and do not call each other.
+- Write conditions, not sequences. The next step follows from the difference
+  between required and observed facts.
+- Facts are append-only and owned by the flow that produces them. A parent's
+  evaluation stays derived and is not persisted.
+- Re-evaluation is idempotent and starts from the authoritative record. Call
+  order, repeated triggers, and concurrent triggers do not change the result.
 
 ## Canonical core flow
 
@@ -337,6 +384,11 @@
   copies, fallback behavior, retries, recovery, or validation. Such behavior is
   allowed only when required by the public contract, a protocol or security
   boundary, or a reproduced failure.
+- A rare failure does not justify an extra path, state, or compensation step.
+  When the caller can retry, or an existing mechanism already bounds the
+  consequence, keep one path and let the failure surface. Add handling only
+  when the consequence is unrecoverable or a current contract requires the
+  stronger guarantee.
 - At an external seam, let its adapter validate only the structure, protocol,
   and security rules it owns, then map its representation to the owning
   module's input. Representations owned by an external seam must not leak into
@@ -505,6 +557,27 @@
   file. The change is ready only when each document owns current, durable
   repository knowledge; remove every task-process artifact from the working
   tree and exclude it from the commit.
+
+# Writing style
+
+- In documentation, comments, and user-facing explanations, describe the
+  subject, its purpose, its actions, and the responsible owner directly.
+  Use concrete conditions and outcomes to explain behavior and boundaries.
+- The sentence patterns below are prohibited, including equivalent wording
+  in other languages. Rewrite them as direct descriptions of the actual
+  responsibility, meaning, condition, or result. Preserve the technical rule
+  and any important qualification during the rewrite.
+
+| Prohibited pattern | Preferred expression |
+| --- | --- |
+| `不……也不……`、`既不……也不……` / `neither X nor Y` | State the subject's responsibility and identify the owner of adjacent responsibilities. Example: `Ledger 保存分录；Financial 负责余额和退款。` |
+| `不能把 X 视为 Y`、`不得将 X 当作 Y` / `X must not be treated as Y` | Define what X establishes and the condition that establishes Y. Example: `接收成功表示报告已保存；扣款结果通过费用记录查询。` |
+
+- Maintain this table as the single global list. When the user identifies
+  another prohibited pattern, add its reusable form and a concrete rewriting
+  direction here; consolidate synonymous entries. Before delivering prose,
+  review it against the list and rewrite matches. Quoted source material and
+  examples identifying a prohibited pattern retain their exact wording.
 
 # Formatting
 

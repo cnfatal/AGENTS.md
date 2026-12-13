@@ -29,6 +29,17 @@
   security guarantee. Choose mechanisms that improve the guarantee across
   the full data and action path.
 
+# Concurrency control
+
+- Apply optimistic concurrency, version preconditions, or compare-and-set only
+  where concurrent writers can lose an update and the operation must detect the
+  conflict. Decide from the number of writers and the cost of a lost update.
+- A single-owner record, a document replaced wholesale, or content owned by one
+  writer uses last-write-wins. Do not require a version or compare-and-set on
+  every update and delete.
+- Keep the storage or transport version (resourceVersion, ETag, revision) with
+  its owner. Expose it to callers only when they must branch on it.
+
 # Engineering workflows
 
 - Reassess the design of the entire affected area for every code change.

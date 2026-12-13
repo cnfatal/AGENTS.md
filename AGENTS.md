@@ -67,6 +67,44 @@
   the same feature through one shared implementation and one contract. Each
   transport carries that entry; it does not create a second feature path.
 
+# Semantic naming and linked refactors
+
+- Name every file, configuration key, command, type, and document for the
+  concept it currently owns. A name that describes a former role is a defect
+  and changes with the behavior or ownership.
+- Treat a rename as a semantic refactor. Update every reference in the same
+  change: source identifiers, filenames, imports, configuration keys, command
+  flags, tests, deployment files, examples, and documentation. Leave no alias,
+  forwarding name, or stale example.
+- Use one term for one concept across code, configuration, tests, and
+  documentation. When a name and its documented meaning disagree, settle the
+  contract first, then apply the chosen term everywhere.
+- When persisted data, a wire format, or a public protocol requires
+  compatibility, define an explicit migration contract. Keep the old name only
+  inside that migration boundary.
+
+# Configuration normalization
+
+- Validate external configuration at the boundary where it enters. Reject
+  unknown keys and invalid types before building runtime values.
+- Validate with a schema and derive one typed result from the validated value.
+  Do not hand-code per-field optional parsing when the schema can establish the
+  shape; repeated conditional spreads hide missing fields and drift from the
+  type.
+- Keep reading, validation, normalization, and runtime assembly as separate
+  operations owned by the entry layer.
+
+# Validated data projection
+
+- A JSON Schema establishes the shape of a value. An explicit type parameter
+  records the caller's boundary contract; the caller keeps the schema and type
+  aligned.
+- A generic `parseValue<T>(schema, value)` is acceptable at that boundary.
+  Keep it with the entry or adapter that owns the pairing; do not reuse it as
+  proof for an unrelated type.
+- Prefer a typed schema or decoder when the project already has one. With raw
+  JSON Schema, one explicit boundary projection is the standard.
+
 # Commits
 
 - Keep research notes, working plans, checklists, status reports, and other
@@ -84,10 +122,10 @@
   responsibility, meaning, condition, or result. Preserve the technical rule
   and any important qualification during the rewrite.
 
-| Prohibited pattern | Preferred expression |
-| --- | --- |
-| `不……也不……`、`既不……也不……` / `neither X nor Y` | State the subject's responsibility and identify the owner of adjacent responsibilities. Example: `Ledger 保存分录；Financial 负责余额和退款。` |
-| `不能把 X 视为 Y`、`不得将 X 当作 Y` / `X must not be treated as Y` | Define what X establishes and the condition that establishes Y. Example: `接收成功表示报告已保存；扣款结果通过费用记录查询。` |
+| Prohibited pattern                                                  | Preferred expression                                                                                                                           |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `不……也不……`、`既不……也不……` / `neither X nor Y`                    | State the subject's responsibility and identify the owner of adjacent responsibilities. Example: `Ledger 保存分录；Financial 负责余额和退款。` |
+| `不能把 X 视为 Y`、`不得将 X 当作 Y` / `X must not be treated as Y` | Define what X establishes and the condition that establishes Y. Example: `接收成功表示报告已保存；扣款结果通过费用记录查询。`                  |
 
 - Maintain this table as the single global list. When the user identifies
   another prohibited pattern, add its reusable form and a concrete rewriting

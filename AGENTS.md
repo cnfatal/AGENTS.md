@@ -40,6 +40,35 @@
 - Keep the storage or transport version (resourceVersion, ETag, revision) with
   its owner. Expose it to callers only when they must branch on it.
 
+# Module layering and dependency direction
+
+- Give every module a layer: mechanism, capability, business, or host.
+  Dependencies point downward only: host → business → capability → mechanism.
+  A module must not import, name, type, or branch on a concept owned by a
+  module above it.
+- A lower module exposes a generic capability. It receives upper-layer data as
+  opaque values, generic metadata, or event payloads it does not interpret.
+  Business meaning, policy, and lifecycle belong to the upper module that owns
+  them.
+- When a lower module needs behavior from above, invert the dependency with a
+  callback, interface, or event implemented by the upper module. Do not
+  reference the upper module to obtain it.
+- Keep shared contracts at the lower boundary and name them for the mechanism.
+  An upper-layer term in a lower module's public API is a naming defect: move
+  the concept up or generalize the interface.
+- Emit mechanism-level events from lower modules; the upper module maps them to
+  its business events. A lower module does not emit business-specific events.
+- Directory structure does not establish a layer. A file, helper package, or
+  submodule inside one component can still be the upper layer; apply the same
+  direction inside a repository and inside one process.
+- Before adding a field, parameter, type, or conditional to a lower module,
+  identify the concrete upper owner. If it exists only for that owner's
+  business, keep it at the boundary or pass it as an opaque reference.
+- Example: a terminal component owns the PTY, attach clients, input, output,
+  resize, and screen state. It does not know whether the caller is a person, a
+  script, a Bot, or an agent session; the upper layer supplies the command and
+  owns the lifecycle.
+
 # Engineering workflows
 
 - Reassess the design of the entire affected area for every code change.

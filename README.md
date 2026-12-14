@@ -17,7 +17,7 @@
 
 ## 文件索引
 
-- 全局约束与工作入口覆盖需求解读、安全、写作和提交纪律。 [AGENTS.md](./AGENTS.md)
+- 全局约束与工作入口覆盖需求解读、安全、模块分层与依赖方向、写作和提交纪律。 [AGENTS.md](./AGENTS.md)
 - 设计准则说明如何判断模块、接口、权威状态和执行路径。 [engineering/design.md](./engineering/design.md)
 - 实现准则涵盖根因修复、边界校验、重构、兼容性和验证。 [engineering/implementation.md](./engineering/implementation.md)
 - 文档准则说明何时记录持久知识，以及 `README.md`、`DESIGN.md`、`TESTING.md` 的职责。 [engineering/documentation.md](./engineering/documentation.md)

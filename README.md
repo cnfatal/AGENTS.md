@@ -1,42 +1,67 @@
-# AGENTS.md 全局规范仓库
+# agent-standards
 
-跨项目工程约束、工作流程，以及按需读取的工程、语言和框架准则。
+跨项目工程规则与自包含工作流技能包，面向 Antigravity、Codex、Claude Code 等现代 Agent 工具。
 
-## 规范分层
+## 分层设计
 
-规范按"最窄所有者"原则分层。具体规则优先于通用规则,但冲突时必须显式说明,不得默默绕过:
+规范按“最窄所有者”分层，具体项目规则优先于通用规则；冲突时显式说明，按实际约束收敛：
 
-| 层级 | 位置 | 职责 |
-| --- | --- | --- |
-| 全局工程纪律 | 本仓库 `AGENTS.md` | 通用约束与按任务读取的入口 |
-| 工程准则 | 本仓库 `engineering/` | 设计、实现、验证和文档的通用判断依据 |
-| 工程工作流程 | 本仓库 `skills/` | 代码修改、功能契约决策和行为测试 |
-| 语言规则 | 本仓库 `languages/` | 特定编程语言的编码规则 |
-| 框架规则 | 本仓库 `frameworks/` | 特定框架的跨项目规则 |
-| 项目规范 | 使用方项目的 `AGENTS.md` 等 | 项目入口、命令、架构和业务规则 |
+| 层级           | 目录             | 加载机制               | 职责                                               |
+| -------------- | ---------------- | ---------------------- | -------------------------------------------------- |
+| 全局核心纪律   | `rules/AGENTS.md` | Always-on 常驻         | 需求判断、安全推理、模块分层、语言约定、写作与提交 |
+| 语言与框架规则 | `rules/*.md`      | 按文件 `glob` 自动触发 | Go / TypeScript / React 硬性编码规则               |
+| 工程工作流技能 | `skills/*/`       | 按任务意图渐进式披露   | 自包含工作流及内部 `references/`，无跨目录耦合     |
+| 项目规范       | 目标仓库 `AGENTS.md` | 工作区逐级自动发现  | 项目入口、命令、架构与业务规则                     |
 
 ## 文件索引
 
-- 全局约束与工作入口覆盖需求解读、安全、模块分层与依赖方向、写作和提交纪律。 [AGENTS.md](./AGENTS.md)
-- 设计准则说明如何判断模块、接口、权威状态和执行路径。 [engineering/design.md](./engineering/design.md)
-- 实现准则涵盖根因修复、边界校验、重构、兼容性和验证。 [engineering/implementation.md](./engineering/implementation.md)
-- 文档准则说明何时记录持久知识，以及 `README.md`、`DESIGN.md`、`TESTING.md` 的职责。 [engineering/documentation.md](./engineering/documentation.md)
-- `languages/go.md` — Go 编码规则。任何读写、审查或重构 Go 代码前必读。
-- `languages/typescript.md` — TypeScript 编码规则。任何读写、审查或重构 TypeScript 代码前必读。
-- `frameworks/react.md` — React 框架规则。React 任务在 TypeScript 规则之上另行加载。
-- **代码编写**覆盖每次代码修改，改前确定承载路径，改后收拢受影响区域并重新验证。 [Code implementation](./skills/code-implementation/SKILL.md)
-- **功能设计**用于设计请求和仍待确定的功能契约，明确行为、归属和验收场景。 [Feature design](./skills/feature-design/SKILL.md)
-- **行为测试**用于设计、编写、审查和调整测试，从真实入口验证契约，并随重构收拢失去用途的测试。 [Behavior testing](./skills/behavior-testing/SKILL.md)
+### Rules (`rules/`)
 
-## 使用方式
+- [rules/AGENTS.md](./rules/AGENTS.md) — 常驻全局工程纪律（需求判断、安全推理、模块分层与依赖方向、代码/文档语言、提交与写作风格）。
+- [rules/go.md](./rules/go.md) — Go 核心编码规则（触及 `**/*.go` / `**/go.mod` 自动触发）。
+- [rules/typescript.md](./rules/typescript.md) — TypeScript 编码规则（触及 `**/*.ts` / `**/*.tsx` / `**/*.mts` / `**/*.cts` 自动触发）。
+- [rules/react.md](./rules/react.md) — React 编码规则（触及 `**/*.tsx` / `**/*.jsx` 自动触发）。
 
-- **环境加载**　在 agent 环境中引入本仓库的 `AGENTS.md`，按其中的触发条件读取对应 Skill 和准则。保留目录结构以便解析相对链接。
-- **项目引用**　项目在自身 `AGENTS.md` 声明采用本规范，并补充项目特有的规则与验证命令。
-- **就近优先**　项目特有规则写入项目内就近的 `AGENTS.md`、模块级调用方指南 `README.md` 或维护者指南 `DESIGN.md`。
+### Skills (`skills/`)
+
+每个 Skill 为独立自包含单元，可整包挂载或单独安装：
+
+- [feature-design](./skills/feature-design/SKILL.md) — 功能契约设计、模块归属、架构评估与验收场景（含 [references/design.md](./skills/feature-design/references/design.md)）。
+- [code-implementation](./skills/code-implementation/SKILL.md) — 代码修改、重构收口、命名联动与边界校验（含 [references/implementation.md](./skills/code-implementation/references/implementation.md)）。
+- [behavior-testing](./skills/behavior-testing/SKILL.md) — 行为测试、回归复现与可执行约束（避免 echo test）。
+- [concurrency-control](./skills/concurrency-control/SKILL.md) — L0–L3 一致性分级、确定性外部唯一键防重、业务条件写、状态分区、版本令牌归属与跨模块水平触发收敛。
+- [documentation](./skills/documentation/SKILL.md) — 代码作为权威设计记录、调用方 `README.md` 与 `TESTING.md` 边界。
+- [go-engineering](./skills/go-engineering/SKILL.md) — Go 变长选项模式、完成检查（`modernize` / `staticcheck` / `b.Loop`）、版本迁移与 Common Store 持久模型（含 [references/options-and-style.md](./skills/go-engineering/references/options-and-style.md)、[references/checks-and-migrations.md](./skills/go-engineering/references/checks-and-migrations.md)）。
+
+## 安装方式
+
+### Antigravity（推荐：原生 Plugin 挂载）
+
+将本仓库软链到 Antigravity 全局插件目录即可直接生效（热更新，且可被 `agy plugin list` / `enable` / `disable` 管理）：
+
+```bash
+ln -s /path/to/agent-standards ~/.gemini/config/plugins/agent-standards
+```
+
+一条软链同时加载 `rules/`（常驻 + `glob` 条件规则）与全部 `skills/`，并通过以下两条命令验证：
+
+```bash
+agy plugin validate /path/to/agent-standards --strict
+agy plugin list
+```
+
+### Codex
+
+1. 将本仓库 `skills/` 注册或软链至 Codex 的 skills 目录；
+2. 在 `~/.codex/AGENTS.md` 中引导读取 `<repo>/rules/AGENTS.md`，并对 Go / TypeScript / React 任务按需读取对应的 `<repo>/rules/{go,typescript,react}.md`。
+
+### Claude Code
+
+将 `rules/` 与 `skills/` 挂载或软链到 `~/.claude/rules/` 与 `~/.claude/skills/` 即可复用同一套文件。
 
 ## 演进规则
 
-- 本仓库只收录**跨项目通用**的纪律。
-- 新增语言或框架规则时，在 `languages/` 或 `frameworks/` 中新建以小写名称命名的 Markdown 文件，在 `AGENTS.md` 的 “Language and framework rules” 注册精确触发条件，并同步更新本文件索引。
-- 合并重复规则，删除过时表述，以同一处规则为准。
-- 提交信息遵循 `docs: <变更摘要>`。
+- 本仓库只收录**跨项目通用**的工程纪律与技能；项目特有约束写入目标仓库的 `AGENTS.md` 或模块 `README.md`。
+- 新增语言或框架规则时，在 `rules/` 中新建小写 Markdown 文件并声明精确 `trigger: glob` frontmatter；体量较大时将展开细则拆入配套 Skill 的 `references/`。
+- 每个 Skill 保持目录内自包含，仅通过相对路径引用自身 `references/`，引用其他 Skill 时使用技能名称。
+- 合并重复规则，删除过时表述，以同一处规则为准；提交信息遵循 `docs: <变更摘要>`。

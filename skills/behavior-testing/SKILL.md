@@ -1,13 +1,11 @@
 ---
 name: behavior-testing
-description: Design, write, review, or restructure behavioral tests for features, bug fixes, and refactors. Choose the test interface and expected outcome, reproduce regressions, control dependencies, and keep coverage tied to current contracts.
+description: Design, write, review, or restructure behavioral tests for features, bug fixes, and refactors. Choose the test interface, semantic oracle, and executable constraints, reproduce regressions, control dependencies, and keep coverage tied to current contracts.
 ---
 
 # Behavior testing
 
-Read and apply the
-[verification rules](../../engineering/implementation.md#executable-constraints)
-and the project's testing guidance, including `TESTING.md` when present.
+Follow the project's testing guidance, including `TESTING.md` when present.
 
 ## Choose what to prove and where
 
@@ -21,14 +19,36 @@ and the project's testing guidance, including `TESTING.md` when present.
   the whole guarantee. Use a higher entry point when the guarantee depends
   on adapter mapping, composition, or coordination across calls. If the
   behavior cannot be exercised through an owned interface, identify the
-  missing coverage and use the [module design rules](../../engineering/design.md#module-shape)
-  to assess the interface before introducing a new one.
+  missing coverage and reassess the module shape (using the `feature-design`
+  skill) before introducing a new interface.
 - Derive expected results from the governing contract, a worked example, or
   another independent source. Assert results and effects the contract makes
   observable, such as a value returned by a subsequent read, a domain error,
   or an event received at a boundary. Use an interaction assertion when the
   interaction itself is the guarantee, such as submitting an external charge
   at most once.
+
+## Executable constraints and avoiding echo tests
+
+- Prefer executable constraints for current required behavior over prose-only
+  rules when practical. Cleanup history is not itself a behavior contract.
+- Require every regression test to exercise behavior through its owning seam
+  and compare the result with an independent semantic oracle. It must be able
+  to fail when the required behavior breaks.
+- Do not create echo tests that read source, render a template, inspect
+  generated output, or assemble a command only to assert a literal, field,
+  path, flag, registration, or structure copied directly from the
+  implementation. This includes one-off grep, awk, jq, snapshot, and
+  wrapper-script checks whose assertion has no independent semantics. Such a
+  test is justified only when it verifies meaningful branching, composition,
+  schema conformance, compatibility, or a cross-artifact invariant that can
+  fail independently of the declaration it examines.
+- For a declarative-only change with no independent behavioral oracle, use the
+  format's parser, validator, linter, renderer, compiler, or build plus focused
+  review. Do not manufacture a test or permanent test harness merely to restate
+  the declaration.
+- Document what executable constraints guarantee and why they exist. Keep
+  enforcement with the executable check.
 
 ## Keep the feedback loop trustworthy
 

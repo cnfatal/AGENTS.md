@@ -97,6 +97,19 @@
   interfaces and event contracts. Multiple callers may use a shared capability
   through its owner's interface. The owner decides and executes the operation
   under that capability's contract.
+- Give every module a layer: mechanism, capability, business, or host.
+  Dependencies point downward only: host -> business -> capability -> mechanism.
+  A lower module exposes a generic capability, emits mechanism-level events,
+  and receives upper-layer data as opaque values or generic metadata; upper
+  modules map mechanism events to business events and invert upward needs via
+  callbacks, interfaces, or events. An upper-layer term in a lower module's
+  public API is a naming defect: move the concept up or generalize the
+  interface. Before adding a field, parameter, type, or conditional to a lower
+  module, identify the concrete upper owner; if it exists only for that owner's
+  business, keep it at the boundary or pass it as an opaque reference.
+  Example: a terminal component owns the PTY, attach clients, input, output,
+  resize, and screen state; the upper layer supplies the command and owns the
+  caller identity and lifecycle.
 - In cross-module designs, identify control relationships separately from
   other dependencies. Give each controlled module exactly one direct parent.
   That parent owns the decisions and state needed to coordinate its children
@@ -139,10 +152,16 @@
 
 ## Canonical core flow
 
-- Give each flow one authoritative execution path. Merge equivalent cases
-  before they reach a shared domain decision, effect, or recovery. Express
-  variations within the same contract through the flow's inputs and conditions.
-  A separate flow requires a distinct domain outcome, lifecycle, or guarantee.
+- Give each feature one caller-facing entry, one documented standard usage
+  path, and one authoritative execution path. Merge equivalent cases before
+  they reach a shared domain decision, effect, or recovery. Express variations
+  within the same contract through the flow's inputs and conditions. Remove
+  compatibility aliases, duplicate endpoints, parallel CLI or HTTP paths, and
+  secondary wrappers that reproduce the same outcome; a distinct entry
+  requires a distinct caller, authority boundary, lifecycle, or observable
+  contract. When a protocol requires several transports, such as HTTP and
+  stdio, expose the same feature through one shared implementation and one
+  contract.
 - Keep entry points thin. Perform only source-specific adaptation before
   normalizing equivalent inputs into one domain value and converging on the
   authoritative path. Adapt presentation only after receiving its domain

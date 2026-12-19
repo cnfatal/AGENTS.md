@@ -1,8 +1,13 @@
+---
+trigger: glob
+globs: "**/*.ts, **/*.tsx, **/*.mts, **/*.cts"
+description: TypeScript coding rules covering exported surface, compiled-language type subset, file organization, naming, and serialization contracts.
+---
+
 # TypeScript coding rules
 
-Applies to any task that reads, writes, reviews, or refactors TypeScript code in
-a project that adopts these rules. The global [AGENTS.md](../AGENTS.md) provides
-the baseline; more specific project rules take precedence when they conflict.
+Applies to any task that reads, writes, reviews, or refactors TypeScript code.
+More specific project rules take precedence when they conflict.
 Project-specific TypeScript conventions live in the owning repository's
 `AGENTS.md`.
 

@@ -29,6 +29,28 @@
   custom pre-validation. Add error context only when it identifies the failed
   domain operation.
 
+## Configuration normalization
+
+- Validate external configuration at the boundary where it enters. Reject
+  unknown keys and invalid types before building runtime values.
+- Validate with a schema and derive one typed result from the validated value.
+  Do not hand-code per-field optional parsing when the schema can establish the
+  shape; repeated conditional spreads hide missing fields and drift from the
+  type.
+- Keep reading, validation, normalization, and runtime assembly as separate
+  operations owned by the entry layer.
+
+## Validated data projection
+
+- A JSON Schema establishes the shape of a value. An explicit type parameter
+  records the caller's boundary contract; the caller keeps the schema and type
+  aligned.
+- A generic `parseValue<T>(schema, value)` is acceptable at that boundary.
+  Keep it with the entry or adapter that owns the pairing; do not reuse it as
+  proof for an unrelated type.
+- Prefer a typed schema or decoder when the project already has one. With raw
+  JSON Schema, one explicit boundary projection is the standard.
+
 ## Root-cause fixes
 
 - Fix the invariant or protocol contract that causes a failure. Do not mask a
@@ -44,17 +66,27 @@
 - The implementation must uphold its guarantee under the allowed scheduling
   and buffering and the documented behavior of its dependencies.
 
-## Refactoring and compatibility
+## Refactoring, compatibility, and linked renames
 
-- Keep implementation, persistence, callers, tests, and documentation aligned
-  with the selected design. When behavior is removed, remove the code,
-  configuration, schema, tests, documentation, and migration or compatibility
-  logic that served it. Version control retains the history.
+- Keep implementation, interfaces, persistence, callers, tests, and caller
+  documentation aligned with the selected design. When behavior is removed,
+  remove the code, configuration, schema, tests, documentation, and migration
+  or compatibility logic that served it. Version control retains the history.
 - Keep an artifact related to removed behavior when a current explicit
   public, protocol, security, persistence, or data-lifecycle contract still
   requires it. Name that contract and keep the minimum mechanism with its
   owner. Versioning and compatibility require an explicit user or protocol
   contract.
+- Name every file, configuration key, command, type, and document for the
+  concept it currently owns. A name that describes a former role is a defect
+  and changes with the behavior or ownership.
+- Treat a rename as a semantic refactor. Update every reference in the same
+  change: source identifiers, filenames, imports, configuration keys, command
+  flags, tests, deployment files, examples, and documentation. Leave no alias,
+  forwarding name, or stale example.
+- When persisted data, a wire format, or a public protocol requires
+  compatibility, define an explicit migration contract. Keep the old name only
+  inside that migration boundary.
 
 ## Naming and declarations
 
@@ -63,7 +95,9 @@
   Internal vocabulary for protocol, persistence, or a mechanism stays with
   its owning adapter.
 - Use one term for one concept consistently across design, documentation,
-  interfaces, implementations, tests, and user-facing contracts.
+  interfaces, implementations, tests, and user-facing contracts. When a name
+  and its documented meaning disagree, settle the contract first, then apply
+  the chosen term everywhere.
 
 ### Domain, transport, and persistence types
 
@@ -82,8 +116,8 @@
   Prefer concise role names such as `old`, `current`, `target`, `result`, or
   `existing`. Avoid redundant names such as `currentApplication *Application`,
   `applicationVersion *ApplicationVersion`, or `applicationIndex *ApplicationIndex`
-  unless the longer name distinguishes multiple values that
-  genuinely have different domain roles.
+  unless the longer name distinguishes multiple values that genuinely have
+  different domain roles.
 - Keep parameter names in interface method declarations. Choose names that
   communicate each parameter's role.
 - Document every interface method at the declaration. State the operation's

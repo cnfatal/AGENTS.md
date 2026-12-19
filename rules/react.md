@@ -1,11 +1,15 @@
+---
+trigger: glob
+globs: "**/*.tsx, **/*.jsx"
+description: React coding rules for declarative components, hooks, unidirectional data flow, async requests, and behavioral UI testing.
+---
+
 # React coding rules
 
-Applies to any task that reads, writes, reviews, or refactors React code in a
-project that adopts these rules. The global [AGENTS.md](../AGENTS.md) and
-[TypeScript coding rules](../languages/typescript.md) provide the baseline;
-more specific project rules take precedence when they conflict.
-Project-specific frontend conventions such as the UI, request, and form
-libraries live in the owning repository's `AGENTS.md`.
+Applies to any task that reads, writes, reviews, or refactors React code on top
+of the TypeScript rules. More specific project rules take precedence when they
+conflict. Project-specific frontend conventions such as the UI, request, and
+form libraries live in the owning repository's `AGENTS.md`.
 
 ## Components and hooks
 
